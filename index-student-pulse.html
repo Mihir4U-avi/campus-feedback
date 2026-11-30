@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Pulse | Campus Feedback</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin:0; min-height:100vh; padding:36px 18px;
+      font-family: "Segoe UI", Arial, sans-serif; color:#20332e;
+      background:#f3f6ee; display:grid; place-items:center;
+    }
+    .wrap { width:min(720px,100%); }
+    .header { text-align:center; margin-bottom:22px; }
+    .symbol { width:54px;height:54px;border-radius:50%;background:#dcebd5;color:#376b48;display:grid;place-items:center;margin:0 auto 12px;font-size:25px; }
+    .eyebrow { color:#62806a; font-size:11px; font-weight:800; letter-spacing:2.4px; text-transform:uppercase; }
+    h1 { margin:8px 0 7px; font-family:Georgia,serif; font-size:34px; font-weight:500; color:#244d38; }
+    .sub { margin:0; color:#748278; font-size:14px; }
+    .panel { background:#fff; border:1px solid #e1e8dc; border-radius:18px; box-shadow:0 18px 50px #314c3212; overflow:hidden; }
+    .panel-head { padding:19px 28px; background:#315f46; color:#fff; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .panel-head strong { font-size:14px; letter-spacing:.3px; }
+    .panel-head span { font-size:11px; color:#d7e8d9; }
+    form { padding:30px 34px 34px; }
+    .credit { margin:0 0 22px; padding:12px 14px; border-left:3px solid #86a98a; background:#f4f8f1; color:#627568; font-size:12px; }
+    .credit b { color:#315f46; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+    label { display:block; margin:0 0 7px; font-size:12px; font-weight:800; color:#3d5144; }
+    .field { margin-bottom:18px; }
+    input, textarea { width:100%; padding:12px 13px; border:1px solid #dce4da; border-radius:8px; background:#fcfdfb; font:inherit; font-size:14px; color:#20332e; outline:none; }
+    input:focus, textarea:focus { border-color:#6e9b78; box-shadow:0 0 0 3px #6e9b781c; }
+    textarea { min-height:135px; resize:vertical; }
+    .full { grid-column:1/-1; }
+    .foot { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-top:4px; }
+    .note { color:#879389; font-size:11px; line-height:1.5; }
+    button { border:0; border-radius:8px; padding:13px 24px; background:#d77b48; color:white; font-size:13px; font-weight:800; cursor:pointer; }
+    button:hover { background:#bd6537; }
+    #result { margin-top:18px; padding:12px 14px; border-radius:8px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+    #result:empty { display:none; }
+    .success { background:#eaf5e9; color:#2d633d; }
+    .error { background:#fff0e9; color:#9b482d; }
+    @media(max-width:560px) { .grid { grid-template-columns:1fr; } .full { grid-column:auto; } form { padding:24px 20px; } .panel-head { padding:17px 20px; } .foot { align-items:stretch; flex-direction:column; } button { width:100%; } h1 { font-size:29px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div class="symbol" aria-hidden="true">✳</div>
+      <div class="eyebrow">A better campus starts with you</div>
+      <h1>Student Pulse</h1>
+      <p class="sub">A simple space to share ideas and make a difference.</p>
+    </header>
+    <section class="panel">
+      <div class="panel-head"><strong>Campus feedback form</strong><span>YOUR VOICE MATTERS</span></div>
+      <form id="feedbackForm" novalidate>
+        <p class="credit">Created for this practical by <b>STUDENT NAME</b></p>
+        <div class="grid">
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" maxlength="60" required placeholder="Full name">
+          </div>
+          <div class="field">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" maxlength="100" required placeholder="name@email.com">
+          </div>
+          <div class="field full">
+            <label for="feedback">What would you like us to know?</label>
+            <textarea id="feedback" name="feedback" minlength="10" maxlength="500" required placeholder="Write your feedback here (10–500 characters)"></textarea>
+          </div>
+        </div>
+        <div class="foot">
+          <div class="note">All fields are required.<br>Your feedback must be 10–500 characters.</div>
+          <button type="submit">Send feedback</button>
+        </div>
+        <div id="result" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("feedbackForm");
+    const result = document.getElementById("result");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const feedback = document.getElementById("feedback").value.trim();
+      result.textContent = "";
+      result.className = "";
+      if (!name || !email || !feedback) {
+        result.textContent = "Please fill in your name, email address and feedback.";
+        result.className = "error"; return;
+      }
+      if (name.length > 60 || email.length > 100) {
+        result.textContent = "Please check the length of your name and email address.";
+        result.className = "error"; return;
+      }
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(email)) {
+        result.textContent = "The email address format is not valid. Please try again.";
+        result.className = "error"; return;
+      }
+      if (feedback.length < 10 || feedback.length > 500) {
+        result.textContent = "Please write between 10 and 500 characters of feedback.";
+        result.className = "error"; return;
+      }
+      // Safe rendering: textContent treats submitted input as text, not executable HTML.
+      result.textContent = "Thanks, " + name + ". Your feedback has been received: " + feedback;
+      result.className = "success";
+      form.reset();
+    });
+  </script>
+</body>
+</html>

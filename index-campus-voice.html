@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Voice | Student Feedback</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 42px 18px;
+      font-family: Inter, Arial, sans-serif; color: #18243b;
+      background: linear-gradient(135deg, #e8f3ff, #f7efff);
+      display: grid; place-items: center;
+    }
+    .shell { width: min(760px, 100%); }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .brand { font-size:13px; font-weight:800; letter-spacing:2px; color:#4264a5; text-transform:uppercase; }
+    .tag { background:#fff; border:1px solid #d9e4f5; border-radius:99px; padding:8px 13px; font-size:12px; color:#567; }
+    .card {
+      background:rgba(255,255,255,.94); border:1px solid #dce7f5;
+      border-radius:24px; overflow:hidden; box-shadow:0 24px 70px rgba(48,78,130,.14);
+      display:grid; grid-template-columns: .88fr 1.12fr;
+    }
+    .intro { padding:38px 30px; color:white; background:linear-gradient(155deg,#2457a6,#633f9e); }
+    .mark { width:48px;height:48px;border-radius:15px;background:#ffffff24;display:grid;place-items:center;font-size:24px;margin-bottom:38px; }
+    h1 { font-size:30px; line-height:1.12; margin:0 0 14px; }
+    .intro p { color:#e4eaff; line-height:1.65; font-size:14px; }
+    .byline { margin-top:34px; padding-top:18px; border-top:1px solid #ffffff40; font-size:12px; color:#e6eaff; }
+    .byline strong { display:block; color:white; font-size:14px; margin-top:5px; }
+    form { padding:34px 32px; }
+    .form-title { font-size:18px; font-weight:800; margin:0 0 5px; }
+    .hint { color:#71809a; font-size:13px; margin:0 0 22px; }
+    label { display:block; font-size:13px; font-weight:700; margin:15px 0 7px; }
+    input, textarea {
+      width:100%; border:1px solid #d7dfeb; border-radius:10px; padding:12px 13px;
+      font:inherit; font-size:14px; background:#fbfcff; color:#18243b; outline:none;
+    }
+    input:focus, textarea:focus { border-color:#557bd0; box-shadow:0 0 0 3px #557bd01c; }
+    textarea { min-height:118px; resize:vertical; }
+    button { width:100%; border:0; border-radius:11px; padding:14px; margin-top:20px; background:#315fb1; color:white; font-size:14px; font-weight:800; cursor:pointer; }
+    button:hover { background:#244b91; }
+    #result { margin-top:16px; padding:12px; border-radius:10px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+    #result:empty { display:none; }
+    .success { background:#eaf8ef; color:#17633a; }
+    .error { background:#fff0f0; color:#a22d35; }
+    @media(max-width:650px) { .card { grid-template-columns:1fr; } .intro { padding:27px; } .mark { margin-bottom:20px; } form { padding:27px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline"><div class="brand">Campus Voice</div><div class="tag">Student feedback portal</div></div>
+    <section class="card">
+      <aside class="intro">
+        <div class="mark" aria-hidden="true">✦</div>
+        <h1>Your voice<br>helps us grow.</h1>
+        <p>Share your thoughts about campus facilities, learning experiences and student life. Your feedback helps us improve.</p>
+        <div class="byline">PAGE DEVELOPED BY<strong>STUDENT NAME</strong></div>
+      </aside>
+      <form id="feedbackForm" novalidate>
+        <h2 class="form-title">Send your feedback</h2>
+        <p class="hint">Please complete each field before submitting.</p>
+        <label for="name">Full name</label>
+        <input id="name" name="name" type="text" maxlength="60" required placeholder="e.g. Alex Kumar">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" maxlength="100" required placeholder="you@example.com">
+        <label for="feedback">Your feedback</label>
+        <textarea id="feedback" name="feedback" minlength="10" maxlength="500" required placeholder="Tell us what you think (10–500 characters)"></textarea>
+        <button type="submit">Submit feedback →</button>
+        <div id="result" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("feedbackForm");
+    const result = document.getElementById("result");
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const feedback = document.getElementById("feedback").value.trim();
+      result.textContent = "";
+      result.className = "";
+      if (!name || !email || !feedback) {
+        result.textContent = "Please complete all fields.";
+        result.className = "error"; return;
+      }
+      if (name.length > 60 || email.length > 100) {
+        result.textContent = "Name must be at most 60 characters and email at most 100 characters.";
+        result.className = "error"; return;
+      }
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(email)) {
+        result.textContent = "Please enter a valid email address.";
+        result.className = "error"; return;
+      }
+      if (feedback.length < 10 || feedback.length > 500) {
+        result.textContent = "Feedback must contain 10 to 500 characters.";
+        result.className = "error"; return;
+      }
+      // Safe rendering: user-provided values are assigned as text, never HTML.
+      result.textContent = "Thank you, " + name + ". Your feedback was received: " + feedback;
+      result.className = "success";
+      form.reset();
+    });
+  </script>
+</body>
+</html>
